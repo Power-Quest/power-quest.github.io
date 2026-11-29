@@ -41,7 +41,7 @@ button:focus-visible{outline:3px solid #fff}
 #mmw{position:absolute;right:12px;top:12px;padding:6px;text-align:center}
 #mm{width:210px;height:52px;image-rendering:pixelated;display:block}
 #zname{font-size:8px;margin-top:6px;color:var(--gold)}#clock{font-size:16px;color:#c9b8ff}#clock.bm{color:#ff4a5a}
-#menu{position:absolute;right:12px;top:122px;display:flex;flex-direction:column;gap:5px;pointer-events:auto}
+#menu{position:absolute;right:12px;top:122px;display:flex;flex-direction:column;gap:5px;pointer-events:auto}#menu .mb{display:flex;align-items:center;gap:8px;position:relative}#menu .mb svg{width:18px;height:18px;flex:none}#menu .mb .lb{font-family:'Press Start 2P',monospace}#menu .mb.on{background:#2e8b3a}#menu .badge{position:absolute;right:-6px;top:-7px;background:var(--gold);color:#0b0812;font-family:'Press Start 2P';font-size:7px;padding:3px 4px;border:2px solid #0b0812;animation:blink 1s infinite}#menu .badge:empty{display:none}
 #menu button{font-size:8px;padding:6px 8px;min-height:28px;text-align:left}
 #bar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:5px;padding:5px}
 .slot{width:54px;height:54px;background:#120d1e;border:2px solid #5a4a80;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -113,9 +113,9 @@ input[type=text]{font-family:'VT323';font-size:20px;background:#120d1e;color:#ff
  .bar{height:14px;margin-top:3px}.bar>span{font-size:13px;line-height:10px}#gold{font-size:15px;margin-top:2px}
  #tracker{top:126px;left:8px;width:190px;font-size:14px}#tracker .q:nth-child(n+3){display:none}
  #mmw{right:8px;top:8px;padding:4px}#mm{width:130px;height:33px}#zname{font-size:7px;margin-top:4px}#clock{font-size:13px}
- #menu{flex-direction:row;right:8px;top:90px}#menu [data-open]{display:none}#menu .cmp{display:block}#menu button{font-size:7px;min-height:32px;padding:6px 9px}
+ #menu{flex-direction:column;right:8px;top:90px;gap:4px}#menu .mb{flex-direction:column;gap:2px;width:48px;height:46px;min-height:0;padding:4px 2px;justify-content:center}#menu .mb .lb{font-family:'VT323',monospace;font-size:13px;line-height:1}#menu .mb svg{width:20px;height:20px}#combo{left:12px;right:auto;top:36%}
  .slot{width:42px;height:42px}#bar{gap:3px;padding:4px}
- #combo{right:16px;top:30%;font-size:15px}#banner{top:24%}#banner div{padding:10px 16px}
+ #combo{left:12px;right:auto;top:38%;font-size:15px}#banner{top:24%}#banner div{padding:10px 16px}
  #dlg{bottom:8px;padding:8px 12px 6px}#dtext{font-size:18px;min-height:0}#dname{font-size:9px;margin-bottom:4px}
  #prompt{font-size:8px;padding:6px 10px}.toast{font-size:8px;padding:6px 10px}
  #ptop{padding:8px 10px}#ptop h2{font-size:10px}#pbody{padding:8px}.row{padding:6px}
@@ -128,7 +128,7 @@ input[type=text]{font-family:'VT323';font-size:20px;background:#120d1e;color:#ff
 }
 @media (max-height:520px) and (min-width:601px){
  #ptitle{display:none}#tracker{top:104px}#tracker .q:nth-child(n+2){display:none}
- #bossbar{top:6px;width:34vw;padding:4px 8px}#toasts{top:54px;width:44vw}#prompt{bottom:10px}
+ #menu{flex-direction:row;top:6px;right:auto;left:50%;transform:translateX(-50%)}#bossbar{top:58px;width:40vw;padding:4px 8px}#toasts{top:110px;width:44vw}#combo{left:auto;right:16px;top:28%}#prompt{bottom:10px}
  #sub{margin:10px 0 14px}#tbtn button{padding:10px}
  #cwrap{flex-direction:row;padding:8px;gap:10px;max-height:100%}#cprev{flex:0 0 150px;gap:6px}#cpc{width:96px;height:128px}#cbl{font-size:14px;min-height:0}#copts{max-height:calc(100vh - 36px)}
 }
@@ -142,7 +142,7 @@ input[type=text]{font-family:'VT323';font-size:20px;background:#120d1e;color:#ff
   <div id="gold"></div></div>
  <div id="tracker"></div>
  <div id="mmw" class="box"><canvas id="mm" width="336" height="84"></canvas><div id="zname" class="pf"></div><div id="clock"></div></div>
- <div id="menu"><button data-open="quests">Q Quests</button><button data-open="bag">I Bag</button><button data-open="powers">P Powers</button><button data-open="stats" id="statbtn">C Stats</button><button data-open="map">M Map</button><button data-open="codex">V Codex</button><button id="menuBtn" class="cmp">MENU</button><button id="autobtn">T Auto: Off</button><button data-open="help">H Menu</button></div>
+ <div id="menu"></div>
  <div id="bar" class="box"></div>
  <div id="prompt" class="box pf hidden"></div>
  <div id="bossbar" class="box hidden"><div class="pf" id="bname"></div><div class="bar"><i id="bhp"></i></div></div>
@@ -752,7 +752,7 @@ function updHUD(dt){const hp=maxHp(),mp=maxMp();P.hp=Math.min(P.hp,hp);
  hudT-=dt;if(hudT>0)return;hudT=.12;syncAuto();
  $('pname').textContent=`Lv ${P.lvl} ${P.name}${P.reb?'  '+'★'.repeat(Math.min(P.reb,5))+(P.reb>5?P.reb:''):''}`;$('ptitle').textContent=(P.title?'« '+P.title+' » ':'')+BL[P.bl].name;
  $('hpb').lastChild.textContent=`${fmt(P.hp)}/${fmt(hp)}`;$('mpb').lastChild.textContent=`${fmt(P.mp)}/${fmt(mp)}`;$('xpb').lastChild.textContent=P.lvl>=MAXL?'MAX':`${fmt(P.xp)}/${fmt(xpNeed(P.lvl))}`;
- $('gold').innerHTML=`${fmt(P.gold)}g · <span>${P.shards} shards</span>`;$('statbtn').textContent='C Stats'+(P.pts?` (+${P.pts})`:'');
+ $('gold').innerHTML=`${fmt(P.gold)}g · <span>${P.shards} shards</span>`;$('ptsBadge').textContent=P.pts?'+'+P.pts:'';
  const s6=$('sn6'),s7=$('sn7');if(s6)s6.textContent=P.pot.hp;if(s7)s7.textContent=P.pot.mp;
  $('zname').textContent=P.trial?'RIFT TRIAL · WAVE '+P.trial.wave:P.zone>=0?ZONES[P.zone].name:'';const cl=$('clock');cl.className=blood?'bm':'';cl.textContent=blood?'BLOOD MOON · 2x XP & DROPS':isNight()?'NIGHT HUNT +25% XP':'Daytime';
  $('tracker').innerHTML=P.quests.length?P.quests.map(q=>{const Q=QUESTS[q.id];return`<div class="q ${Q.story?'st':''}"><b>${Q.name}</b><br>${q.p}/${Q.count} ${Q.type==='collect'?Q.item:ET[Q.target].name.split(',')[0]}</div>`}).join(''):`<div class="q"><b>No active quests</b><br>Find a Captain (yellow !) and ${isTouch?'tap TALK':'press E'}</div>`;
@@ -765,7 +765,7 @@ function updHUD(dt){const hp=maxHp(),mp=maxMp();P.hp=Math.min(P.hp,hp);
 // ====================== PANELS ======================
 let panel=null,panelArg=null;
 function openPanel(k,arg){panel=k;panelArg=arg;$('modal').classList.remove('hidden');paused=true;K.clear();mouse.down=false;renderPanel()}
-function closePanel(){panel=null;$('modal').classList.add('hidden');paused=dlgOn}
+function closePanel(){if(panel&&P&&state==='play')save();panel=null;$('modal').classList.add('hidden');paused=dlgOn}
 const row=(t,d,btns,extra='')=>`<div class="row"><div class="grow"><div class="t">${t}</div><div class="d">${d}</div>${extra}</div>${btns||''}</div>`;
 const B=(act,data,label,dis,cls='')=>`<button class="${cls}" data-act="${act}" ${Object.entries(data).map(([k,v])=>`data-${k}="${v}"`).join(' ')} ${dis?'disabled':''}>${label}</button>`;
 const potPrice=k=>k==='hp'?10+P.lvl*5:8+P.lvl*4;
@@ -805,7 +805,7 @@ function pForge(){const id=P.weapon,w=W(id),f=P.forge[id]||0,sh=(f+1)*2,g=(f+1)*
  h+=row(`${w.name} +${f}`,f>=10?'MAXED':`Next: +${f+1} · Costs ${sh} Starshards and ${fmt(g)} gold · You have ${P.shards} shards`,B('forge',{},f>=10?'Max':'Upgrade',f>=10||P.shards<sh||P.gold<g,'gold'));return['Forgemaster Brun',h]}
 function pCodex(){let h=`<div class="sec">Achievements (${P.ach.length}/${ACH.length})</div>`+ACH.map(([id,n,d,ok,r])=>{const got=P.ach.includes(id);return row(`${got?'<span style="color:#4cd964">DONE</span> · ':''}${n}`,`${d} · Reward: ${r.gold?fmt(r.gold)+' gold ':''}${r.shards?r.shards+' shards':''}`)}).join('');
  h+=`<div class="sec">Bestiary · 100 kills of a monster = +10% damage to it</div>`+Object.keys(ET).map(k=>{const n=P.bk[k]||0,d=ET[k];return n?row(`${d.name}${n>=100?' <span class="tag" style="color:#ffe14a">MASTERED</span>':''}`,`${ZONES[d.z].name} · Kills: ${fmt(n)}<br><i>${BLORE[k]||''}</i>`):row('???',`${ZONES[d.z].name} · Not yet discovered`)}).join('');return['Codex',h]}
-function pHub(){const it=[['quests','Quests'],['bag','Bag'],['powers','Powers'],['stats','Stats'+(P.pts?' (+'+P.pts+')':'')],['map','Map & Travel'],['codex','Codex'],['help','Settings & Help']];return['Menu',`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${it.map(([k,n])=>B('go',{p:k},n,0)).join('')}${B('save',{},'Save game',0,'grn')}</div>`]}
+function pHub(){const it=[['quests','Quests'],['bag','Bag'],['powers','Powers'],['stats','Stats'+(P.pts?' (+'+P.pts+')':'')],['map','Map & Travel'],['codex','Codex'],['help','Settings & Help']];return['Menu',`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${it.map(([k,n])=>B('go',{p:k},n,0)).join('')}</div>`]}
 const isStandalone=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){return false}};
 const devOS=()=>{const u=navigator.userAgent||'';if(/iPhone|iPad|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return 'ios';if(/Android/.test(u))return 'android';return 'desktop'};
 function pInstall(){const os=devOS(),chromeIOS=/CriOS/.test(navigator.userAgent||'');let st;
@@ -817,10 +817,10 @@ function maybeA2HS(){let seen=false;try{seen=localStorage.getItem('pq_a2hs')==='
 function pTrial(){return['Gatekeeper Null',`<div class="lore">"Beyond this gate is a pocket of the Rift that never closes. Waves of echoes, forever. Their level matches yours. Dying in there costs nothing."</div>`+row('Enter the Rift Trial',`Best wave: ${P.trialBest} · Rewards gold every wave, Starshards every 3rd wave, a Guardian echo every 5th`,B('trial',{},'Enter',0,'mag'))]}
 function pMap(){return['World Map',`<canvas id="bigmap" width="336" height="84" style="width:100%;image-rendering:pixelated;border:3px solid #0b0812"></canvas><div class="d">Yellow = camps · Pink = Guardians · White = you</div><div class="sec">Fast travel (Rift Crystals)</div>`+CAMPS.map((c,i)=>row(c.name,`${ZONES[i].name} · Lv ${ZONES[i].lv}`,B('tp',{i},P.visited.includes(i)?'Travel':'Not found',!P.visited.includes(i)||!!P.trial))).join('')]}
 function drawBigMap(){const m=$('bigmap').getContext('2d');m.drawImage(mmBase,0,0);CAMPS.forEach(c=>{m.fillStyle='#ffe14a';m.fillRect(c.x-2,c.y-2,4,4)});for(const k in BOSSP){m.fillStyle='#ff2a6a';m.fillRect(BOSSP[k].x-2,BOSSP[k].y-2,4,4)}m.fillStyle='#fff';m.fillRect(Math.floor(P.x/T)-2,Math.floor(P.y/T)-2,4,4)}
-function pHelp(){const c=isTouch?'Joystick: move · ROLL: dodge · ATK: attack · S1/S2/ULT: weapon skills · PWR1/PWR2: Power moves · HEAL: potion · TALK: NPCs':'WASD/Arrows: move · J/Space/Click: attack · K, L, R: weapon skills · F, G: Power moves · Shift/X: dodge roll · T: auto-attack · V: Codex · 1/2: potions · E: talk · Q/I/P/C/M: menus · N: music · Esc: close';
- return['Menu',row('Controls',c)+row('How to get strong','Quests from Captains, stat points (C), better gear from Traders further east, Mastery on weapons and Powers, pets, relics, Forge upgrades. Night = +25% XP. Blood Moon = 2x XP & drops.')+
+function pHelp(){const c=isTouch?'Joystick: move · ROLL: dodge · ATK: attack · S1/S2/ULT: weapon skills · PWR1/PWR2: Power moves · HEAL: potion · TALK: NPCs':'WASD/Arrows: move · J/Space/Click: attack · K, L, R: weapon skills · F, G: Power moves · Shift/X: dodge roll · T: auto-attack · V: Codex · 1/2: potions · E: talk · Q/I/P/C/M/V/H: menus · N: music · Esc: close';
+ return['Settings & Help',row('Your game saves automatically','Every 15 seconds, when you close a menu, and when you leave the page.')+row('Controls',c)+row('How to get strong','Quests from Captains, stat points (C), better gear from Traders further east, Mastery on weapons and Powers, pets, relics, Forge upgrades. Night = +25% XP. Blood Moon = 2x XP & drops.')+
  `<div class="sec">Settings</div>`+[['auto','Auto-attack (T)','Attack the nearest enemy automatically'],['renew','Auto-renew quests','Repeatable quests restart when you finish them'],['autopot','Auto-potion','Drink an HP potion below 30% HP'],['arrow','Quest arrow','Points to your current quest target'],['dmgnum','Damage numbers','Show floating damage numbers'],['shake','Screen shake','Shake on big hits']].map(([k,n,d])=>row(n,d,B('opt',{k},P.opt[k]?'ON':'OFF',0,P.opt[k]?'grn':''))).join('')+`<div class="sec">Codes</div><div class="row"><div class="grow"><input type="text" id="codein" maxlength="20" placeholder="Enter a code"></div>${B('code',{},'Redeem',0,'grn')}</div><div class="d" style="margin-bottom:8px">Try: POWERQUEST · VESSELBORN · OZRATH · LOOP</div>`+
- `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${isStandalone()?'':B('install',{},'Add to Home Screen',0,'mag')}${B('save',{},'Save game',0,'grn')}${B('sound',{},'Sound: '+(soundOn?'On':'Off'))}${B('music',{},'Music: '+(musOn?'On':'Off'))}${B('wipe',{},'Delete save',0,'red')}</div>`]}
+ `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${isStandalone()?'':B('install',{},'Add to Home Screen',0,'mag')}${B('sound',{},'Sound: '+(soundOn?'On':'Off'))}${B('music',{},'Music: '+(musOn?'On':'Off'))}${B('wipe',{},'Delete save',0,'red')}</div>`]}
 function openNPC(n){if(n.kind==='crystal'){openPanel('map');return}if(n.kind==='exit'){endTrial();return}if(n.kind==='stylist'){openCreator(true);return}if(P.trial)return;openPanel(n.kind,n.camp)}
 const ACT={stat:d=>{const n=Math.min(+d.n,P.pts);P.st[d.s]+=n;P.pts-=n},title:d=>{P.title=P.titles[+d.i]||''},
  equipW:d=>{P.weapon=d.id;buildBar()},equipA:d=>{P.armor=d.id},equipP:d=>{P.power=d.id;buildBar()},equipR:d=>{P.relic=d.id},equipPet:d=>{P.pet=d.id;PET.x=P.x;PET.y=P.y},abandon:d=>{P.quests=P.quests.filter(q=>q.id!==d.id)},
@@ -839,7 +839,6 @@ const ACT={stat:d=>{const n=Math.min(+d.n,P.pts);P.st[d.s]+=n;P.pts-=n},title:d=
  opt:d=>{P.opt[d.k]=!P.opt[d.k];syncAuto()},autostat:()=>{const k=W(P.weapon).kind==='sword'?'str':W(P.weapon).kind==='staff'?'mag':'agi';let i=0;while(P.pts>0){P.st[i%3===2?'vit':k]++;P.pts--;i++}sfx('coin')},go:d=>{openPanel(d.p);return 'keep'},a2hsOk:()=>{closePanel();return 'keep'},a2hsNo:()=>{try{localStorage.setItem('pq_a2hs','1')}catch(e){}closePanel();toast('Okay! You can find it later in Menu → Settings & Help');return 'keep'},install:()=>{openPanel('install');return 'keep'},save:()=>save(true),sound:()=>{soundOn=!soundOn},music:()=>{musOn=!musOn},wipe:()=>{const b=document.querySelector('[data-act="wipe"]');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return 'keep'}try{localStorage.removeItem(SKEY)}catch(e){}location.reload()}};
 $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled||!ACT[b.dataset.act])return;const r=ACT[b.dataset.act](b.dataset);if(r!=='keep'&&panel)renderPanel()});
 $('pclose').onclick=closePanel;$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closePanel()});
-document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{if(state==='play'&&!P.dead&&!dlgOn)openPanel(b.dataset.open)}));
 
 // ====================== CREATOR ======================
 let cLook=null,cWk='sword',cBl='human',cEdit=false,cName='Vessel',cT=0;
@@ -856,9 +855,12 @@ $('cGo').onclick=()=>{const nm=(cName||'').trim().slice(0,14)||'Vessel';ensureAC
 function drawPreview(){const c=$('cpc').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,96,128);c.setTransform(4,0,0,4,0,0);c.imageSmoothingEnabled=false;cT+=1/60;const dir=[0,3,1,2][Math.floor(cT/1.2)%4];drawChar(c,12,27,cLook,dir,(Math.floor(cT*6)%2)+1,cEdit?W(P.weapon):{kind:cWk,tier:0},false)}
 
 // ====================== START & INPUT ======================
-function syncAuto(){if(!P)return;const b=$('autobtn');b.textContent='T Auto: '+(P.opt.auto?'ON':'Off');b.style.background=P.opt.auto?'#2e8b3a':''}
-$('menuBtn').onclick=()=>{if(state==='play'&&P&&!P.dead&&!dlgOn)openPanel('hub')};
-$('autobtn').onclick=()=>{if(!P||state!=='play')return;P.opt.auto=!P.opt.auto;syncAuto();toast('Auto-attack '+(P.opt.auto?'ON':'OFF'))};
+const ICO={quests:['00111100','01000010','01011010','01011010','01011010','01000010','01011010','00111100','#ffe14a'],bag:['00011000','00100100','01111110','11111111','11100111','11111111','11111111','01111110','#d9a05b'],powers:['00001110','00011100','00111000','01111110','00011100','00111000','00110000','01000000','#ff5ad1'],stats:['00000011','00000011','00011011','00011011','11011011','11011011','11011011','11111111','#7fe7ff'],map:['00111100','01111110','11100111','11100111','01111110','00111100','00011000','00011000','#4cd964'],codex:['11111100','10000110','10111101','10000101','10111101','10000101','11111101','01111111','#c9b8ff'],help:['00011000','01011010','00111100','11100111','11100111','00111100','01011010','00011000','#cfc4ea'],auto:['00000011','00000111','00001110','10011100','01111000','00110000','01011000','10000000','#ffffff']};
+const icoSvg=k=>{const a=ICO[k],c=a[8];let r='';for(let y=0;y<8;y++)for(let x=0;x<8;x++)if(a[y][x]==='1')r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;return`<svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="${c}" aria-hidden="true">${r}</svg>`};
+const MENU=[['quests','Quests','Q'],['bag','Bag','I'],['powers','Powers','P'],['stats','Stats','C'],['map','Map','M'],['codex','Codex','V'],['help','Setup','H'],['auto','Auto','T']];
+function buildMenu(){$('menu').innerHTML=MENU.map(([k,n,key])=>`<button class="mb" id="mb_${k}" aria-label="${n}">${icoSvg(k)}<span class="lb">${isTouch?n:key+' '+n}</span>${k==='stats'?'<span class="badge" id="ptsBadge"></span>':''}</button>`).join('');
+ MENU.forEach(([k])=>$('mb_'+k).onclick=()=>{if(state!=='play'||!P||P.dead||dlgOn)return;if(k==='auto'){P.opt.auto=!P.opt.auto;syncAuto();toast('Auto-attack '+(P.opt.auto?'ON':'OFF'));return}panel===k?closePanel():openPanel(k)})}
+function syncAuto(){if(!P)return;const b=$('mb_auto');if(b)b.classList.toggle('on',!!P.opt.auto)}
 function startGame(fresh){state='play';paused=false;$('title').classList.add('hidden');$('hud').classList.remove('hidden');if(isTouch){$('touch').classList.remove('hidden');$('bar').classList.add('hidden')}
  gtime=P.gt||0;wasNight=isNight();P.hp=Math.min(P.hp,maxHp());cam.x=P.x;cam.y=P.y;PET.x=P.x;PET.y=P.y;buildBar();syncAuto();hudT=0;ensureAC();maybeA2HS();
  if(fresh){save();setTimeout(()=>say([["???","...Wake up, little vessel."],["???","You're empty. Good. Empty things can be FILLED."],["???","Find the Captain with the yellow '!'. Get strong. I'll be watching. I'm always watching."],["SYSTEM","WASD to move, J to attack, E to talk. You have 5 stat points: press C to spend them."]]),600)}
@@ -882,7 +884,7 @@ $('joy').addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.ch
 const jend=e=>{for(const t of e.changedTouches)if(t.identifier===joy.id){joy.id=null;joy.x=joy.y=0;jb.style.display='none'}};$('joy').addEventListener('touchend',jend);$('joy').addEventListener('touchcancel',jend);
 document.querySelectorAll('.tbn').forEach(b=>{const k=b.dataset.b;b.addEventListener('touchstart',e=>{e.preventDefault();if(dlgOn){dlgAdvance();return}if(paused)return;TB[k]=true;KP.add('t_'+k)},{passive:false});const up=e=>{e.preventDefault();TB[k]=false};b.addEventListener('touchend',up);b.addEventListener('touchcancel',up)});
 addEventListener('resize',resize);addEventListener('orientationchange',()=>{setTimeout(resize,150);setTimeout(resize,500)});if(window.visualViewport)visualViewport.addEventListener('resize',resize);addEventListener('beforeunload',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-genMap();renderMap();buildNPCs();buildEnemies();buildChests();resize();
+genMap();renderMap();buildNPCs();buildEnemies();buildChests();resize();buildMenu();
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{if(state==='play'&&!paused&&P)update(dt);updParts(dt);dlgTick(dt);musicTick();render(dt)}catch(err){console.error(err)}KP.clear();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
