@@ -431,7 +431,7 @@ function drawPet(x,y,id){const c=PETS[id].col,b=Math.round(Math.sin(gtime*5)*1.5
 
 // ====================== STATE ======================
 let P=null,state='title',paused=false,S=4,VW=400,VH=240,gtime=0,shake=0,saveT=0,soundOn=true,musOn=true,flashT=0,flashC='#fff';
-let TXT=[],DPR=1,tagNPC=null;let enemies=[],projs=[],parts=[],texts=[],fx=[],npcs=[],pickups=[],chests=[],wth=[];
+let TXT=[],DPR=1,tagNPC=null,peaceQT=null;const calm=e=>peaceQT&&!e.provoked&&!e.def.boss&&!e.trial&&!e.minion&&!peaceQT.has(e.k);let enemies=[],projs=[],parts=[],texts=[],fx=[],npcs=[],pickups=[],chests=[],wth=[];
 const cam={x:0,y:0},K=new Set(),KP=new Set(),TB={},joy={x:0,y:0,id:null,ox:0,oy:0},mouse={wx:0,wy:0,down:false,aim:0},PET={x:0,y:0,cd:0};
 let blood=false,wasNight=false,meteorT=200;
 const SC=e=>(e.def.scale||1)*(e.elite?2:1),W=id=>WEAPONS[id],ecy=e=>e.y-5*SC(e),er=e=>6*SC(e);
@@ -479,7 +479,7 @@ function buildNPCs(){npcs=[];CAMPS.forEach((c,i)=>{const bx=c.x*T+8,by=c.y*T+8,r
   npcs.push({kind:'trial',x:bx,y:by-60,name:'Gatekeeper Null',look:NPCL[5],wp:{kind:'staff',tier:5}})}});
  npcs.push({kind:'exit',x:AR.cx,y:(AR.y1-2)*T+8,name:'Exit Crystal'})}
 function setStats(e,L){const d=e.def;e.L=L;e.maxHp=Math.round(eHp(L)*(d.boss?(d.hpM||8):d.hpM)*(e.hpX||1));e.hp=e.maxHp;e.atk=eAtk(L)*(d.boss?1.5:d.atkM)*(e.atkX||1)}
-function spawnE(e){const d=e.def;if(!e.trial&&!e.minion&&!d.boss){e.elite=Math.random()<.04;e.hpX=e.elite?6:1;e.atkX=e.elite?1.5:1}setStats(e,d.boss?d.lv:d.lv+randi(0,3));e.x=e.sx;e.y=e.sy;e.dead=false;e.aggro=false;e.returning=false;e.cd=1;e.sp=4;e.rt=3.5;e.bt=7;e.st=12;e.spawning=.6;e.slow=0;e.frozen=0;e.burn=null;e.kx=e.ky=0;e.enraged=false;e.bannered=false}
+function spawnE(e){const d=e.def;if(!e.trial&&!e.minion&&!d.boss){e.elite=Math.random()<.04;e.hpX=e.elite?6:1;e.atkX=e.elite?1.5:1}setStats(e,d.boss?d.lv:d.lv+randi(0,3));e.x=e.sx;e.y=e.sy;e.dead=false;e.aggro=false;e.returning=false;e.cd=1;e.sp=4;e.rt=3.5;e.bt=7;e.st=12;e.spawning=.6;e.slow=0;e.frozen=0;e.burn=null;e.kx=e.ky=0;e.enraged=false;e.bannered=false;e.provoked=false}
 function mkE(k,x,y){return{k,def:ET[k],sx:x,sy:y,x,y,anim:Math.random()*9,face:1,wt:0,wa:null,flash:0}}
 function buildEnemies(){enemies=[];for(let z=0;z<NZ;z++){const base=z*ZW,ks=Object.keys(ET).filter(k=>ET[k].z===z&&!ET[k].boss);
  const rng=z===6?[[12,20],[17,25],[22,29]]:[[z?13:21,24],[20,30],[26,35]];
@@ -508,7 +508,7 @@ function ringFx(x,y,r,col,dmg,src,o){addFx({dur:.42,x,y,done:new Set(),upd(f){co
 function screenFlash(c,t=.12){flashC=c;flashT=t}
 
 // ====================== COMBAT ======================
-function hitEnemy(e,dmg,src,o={}){if(!alive(e))return;if((P.bk[e.k]||0)>=100)dmg*=1.1;const crit=!o.nocrit&&Math.random()<critC();let d=Math.max(1,Math.round(dmg*rand(.9,1.1)*(crit?1.8+bonus('critD'):1)));e.hp-=d;e.flash=.1;e.aggro=true;e.returning=false;P.combat=5;
+function hitEnemy(e,dmg,src,o={}){if(!alive(e))return;if((P.bk[e.k]||0)>=100)dmg*=1.1;const crit=!o.nocrit&&Math.random()<critC();let d=Math.max(1,Math.round(dmg*rand(.9,1.1)*(crit?1.8+bonus('critD'):1)));e.hp-=d;e.flash=.1;e.aggro=true;e.returning=false;if(src!=='pet')e.provoked=true;P.combat=5;
  if(src!=='pet'){P.combo++;P.comboT=2.2}
  if(o.kb){const a=Math.atan2(e.y-P.y,e.x-P.x),k=o.kb*(e.def.boss?.08:1);e.kx=Math.cos(a)*k*3;e.ky=Math.sin(a)*k*3}
  if(o.slow)e.slow=o.slow;if(o.freeze)e.frozen=Math.max(e.frozen,o.freeze*(e.def.boss?.3:1));
@@ -627,7 +627,7 @@ $('story').addEventListener('click',e=>{if(e.target.id==='sskip'){endStory();ret
 
 // ====================== UPDATE ======================
 function nearNPC(){let b=null,bd=26;for(const n of npcs){if(n.kind==='torch')continue;const d=dist(P.x,P.y,n.x,n.y);if(d<bd){bd=d;b=n}}return b}
-function update(dt){gtime+=dt;P.time+=dt;saveT+=dt;if(saveT>15){saveT=0;save()}
+function update(dt){peaceQT=(P.opt.auto&&P.quests.length&&!P.trial)?new Set(P.quests.map(q=>QUESTS[q.id].target)):null;gtime+=dt;P.time+=dt;saveT+=dt;if(saveT>15){saveT=0;save()}
  const nt=isNight();if(nt&&!wasNight){blood=Math.random()<.3;if(blood){banner('BLOOD MOON RISES','Enemies hit harder · 2x XP · 2x drops');screenFlash('#ff2a4a',.3)}else toast('Night falls... Night Hunt: +25% XP','#c9b8ff')}if(!nt&&wasNight){if(blood)toast('The Blood Moon fades.');blood=false}wasNight=nt;
  if(!nt&&!P.trial){meteorT-=dt;if(meteorT<=0){meteorT=rand(200,320);meteorShower()}}
  for(const k of['atkCd','s1Cd','s2Cd','ultCd','p1Cd','p2Cd','potCd','inv','flash','combat','rollCd'])P[k]=Math.max(0,P[k]-dt);mouse.aim-=dt;
@@ -665,7 +665,7 @@ function update(dt){gtime+=dt;P.time+=dt;saveT+=dt;if(saveT>15){saveT=0;save()}
 function updParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.vx*=.96;p.vy*=.96;p.life-=dt;if(p.life<=0)parts.splice(i,1)}
  for(let i=texts.length-1;i>=0;i--){const t=texts[i];t.y-=22*dt;t.life-=dt;if(t.life<=0)texts.splice(i,1)}}
 function updPet(dt){if(!P.pet)return;const pd=PETS[P.pet],tx=P.x-Math.cos(P.fa)*16,ty=P.y-Math.sin(P.fa)*10-2;if(dist(PET.x,PET.y,P.x,P.y)>200){PET.x=P.x;PET.y=P.y}PET.x+=(tx-PET.x)*Math.min(1,dt*5);PET.y+=(ty-PET.y)*Math.min(1,dt*5);PET.cd-=dt;
- if(PET.cd<=0){let best=null,bd=130;for(const e of enemies){if(!alive(e))continue;const d=dist(PET.x,PET.y,e.x,ecy(e));if(d<bd){bd=d;best=e}}if(best){PET.cd=pd.cd;const a=Math.atan2(ecy(best)-(PET.y-6),best.x-PET.x),pl=(P.petLv[P.pet]||{l:1}).l;projs.push({o:'p',x:PET.x,y:PET.y-6,vx:Math.cos(a)*250,vy:Math.sin(a)*250,dmg:baseDmg()*pd.m*(1+pl*.04),life:.7,r:3,col:pd.col,kind:'pet',src:'pet',burn:pd.fx==='burn',slow:pd.fx==='slow'?2:0,heal:pd.fx==='heal',glow:1})}}}
+ if(PET.cd<=0){let best=null,bd=130;for(const e of enemies){if(!alive(e)||calm(e))continue;const d=dist(PET.x,PET.y,e.x,ecy(e));if(d<bd){bd=d;best=e}}if(best){PET.cd=pd.cd;const a=Math.atan2(ecy(best)-(PET.y-6),best.x-PET.x),pl=(P.petLv[P.pet]||{l:1}).l;projs.push({o:'p',x:PET.x,y:PET.y-6,vx:Math.cos(a)*250,vy:Math.sin(a)*250,dmg:baseDmg()*pd.m*(1+pl*.04),life:.7,r:3,col:pd.col,kind:'pet',src:'pet',burn:pd.fx==='burn',slow:pd.fx==='slow'?2:0,heal:pd.fx==='heal',glow:1})}}}
 function updEnemy(e,dt){const d=e.def,u=SC(e);e.anim+=dt;
  if(e.dead){if(e.trial||e.minion)return;e.respawn-=dt;if(e.respawn<=0&&dist(P.x,P.y,e.sx,e.sy)>180)spawnE(e);return}
  if(Math.abs(e.x-P.x)>560||Math.abs(e.y-P.y)>400)return;
@@ -674,7 +674,7 @@ function updEnemy(e,dt){const d=e.def,u=SC(e);e.anim+=dt;
  if(e.burn){e.burn.t-=dt;e.burn.tick-=dt;if(e.burn.tick<=0){e.burn.tick=.5;e.hp-=e.burn.d;addText(e.x,ecy(e)-er(e),e.burn.d,'#ff9a4a');burst(e.x,ecy(e),'#ff7a2a',4,30,.4,1,-30);if(e.hp<=0){killEnemy(e,'power');return}}if(e.burn&&e.burn.t<=0)e.burn=null}
  if(e.kx||e.ky){moveEnt(e,e.kx*dt,e.ky*dt);e.kx*=.82;e.ky*=.82;if(Math.abs(e.kx)+Math.abs(e.ky)<5)e.kx=e.ky=0}
  const pd=P.dead?999:dist(e.x,e.y,P.x,P.y),home=dist(e.x,e.y,e.sx,e.sy);
- if(!e.aggro&&!e.returning&&pd<(d.boss?140:85)*(blood?1.4:1))e.aggro=true;
+ if(e.aggro&&calm(e)){e.aggro=false;e.returning=true}if(!e.aggro&&!e.returning&&!calm(e)&&pd<(d.boss?140:85)*(blood?1.4:1))e.aggro=true;
  if(e.aggro&&!e.trial&&!e.minion&&(home>(d.boss?230:250)||pd>290)){e.aggro=false;e.returning=true}
  if(d.boss&&e.aggro&&!e.bannered&&!e.trial){e.bannered=true;const nm=d.name.split(', ');banner(nm[0].toUpperCase(),nm[1]||'Rift Guardian');shake=6}
  const spd=d.spd*(e.slow>0?.5:1)*(e.enraged?1.35:1);let mx=0,my=0;
@@ -835,7 +835,7 @@ function pMap(){return['World Map',`<canvas id="bigmap" width="336" height="84" 
 function drawBigMap(){const m=$('bigmap').getContext('2d');m.drawImage(mmBase,0,0);CAMPS.forEach(c=>{m.fillStyle='#ffe14a';m.fillRect(c.x-2,c.y-2,4,4)});for(const k in BOSSP){m.fillStyle='#ff2a6a';m.fillRect(BOSSP[k].x-2,BOSSP[k].y-2,4,4)}m.fillStyle='#fff';m.fillRect(Math.floor(P.x/T)-2,Math.floor(P.y/T)-2,4,4)}
 function pHelp(){const c=isTouch?'Drag on the left side: move · ATK: attack · S1/S2/ULT: weapon skills · PWR1/PWR2: Power moves · ROLL: dodge · TALK: talk to people · HEAL: HP potion (drinks an MP potion instead if your HP is full and MP is low) · Tap your quest list to open Quests, tap the map to open the Map':'WASD/Arrows: move · J/Space/Click: attack · K, L, R: weapon skills · F, G: Power moves · Shift/X: dodge roll · T: auto-attack · V: Codex · 1/2: potions · E: talk · Q/I/P/C/M/V/H: menus · N: music · Esc: close';
  return['Setup',`<div style="display:flex;gap:8px;margin-bottom:8px">${B('switchSave',{},'Main Menu',0,'gold')}</div>`+row('Your game saves automatically',`You are playing Save Slot ${slot+1}. It saves every 15 seconds, when you close a menu, and when you leave the page.`)+row('Controls',c)+row('Enemy level colors','<span style="color:#aaa">Gray</span>: way weaker than you, gives little XP · White: about your level · <span style="color:#ffb04a">Orange</span>: a bit stronger · <span style="color:#ff5a5a">Red</span>: much stronger, be careful · <span style="color:#f5c542">ELITE</span>: giant, 5x rewards')+row('How to get strong','Quests from Captains, stat points (C), better gear from Traders further east, Mastery on weapons and Powers, pets, relics, Forge upgrades. Night = +25% XP. Blood Moon = 2x XP & drops.')+
- `<div class="sec">Settings</div>`+[['auto','Auto-attack (T)','Only attacks the monsters your quests need. Leaves every other monster alone.'],['renew','Auto-renew quests','Repeatable quests restart when you finish them'],['autopot','Auto-potion','Drinks an HP potion below 30% HP and an MP potion below 15% MP'],['arrow','Quest arrow','Points to your current quest target'],['dmgnum','Damage numbers','Show floating damage numbers'],['shake','Screen shake','Shake on big hits']].map(([k,n,d])=>row(n,d,B('opt',{k},P.opt[k]?'ON':'OFF',0,P.opt[k]?'grn':''))).join('')+`<div class="sec">Codes</div><div class="row"><div class="grow"><input type="text" id="codein" maxlength="20" placeholder="Enter a code"></div>${B('code',{},'Redeem',0,'grn')}</div><div class="d" style="margin-bottom:8px">Try: POWERQUEST · VESSELBORN · OZRATH · LOOP</div>`+
+ `<div class="sec">Settings</div>`+[['auto','Auto-attack (T)','Fights only the monsters your quests need. While it is on, other monsters leave you alone too (unless you hit them). Bosses and Rift Trial enemies always fight.'],['renew','Auto-renew quests','Repeatable quests restart when you finish them'],['autopot','Auto-potion','Drinks an HP potion below 30% HP and an MP potion below 15% MP'],['arrow','Quest arrow','Points to your current quest target'],['dmgnum','Damage numbers','Show floating damage numbers'],['shake','Screen shake','Shake on big hits']].map(([k,n,d])=>row(n,d,B('opt',{k},P.opt[k]?'ON':'OFF',0,P.opt[k]?'grn':''))).join('')+`<div class="sec">Codes</div><div class="row"><div class="grow"><input type="text" id="codein" maxlength="20" placeholder="Enter a code"></div>${B('code',{},'Redeem',0,'grn')}</div><div class="d" style="margin-bottom:8px">Try: POWERQUEST · VESSELBORN · OZRATH · LOOP</div>`+
  `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${isStandalone()?'':B('install',{},'Add to Home Screen',0,'mag')}${B('sound',{},'Sound: '+(soundOn?'On':'Off'))}${B('music',{},'Music: '+(musOn?'On':'Off'))}${B('wipe',{},'Delete this slot',0,'red')}</div>`]}
 function openNPC(n){if(n.kind==='crystal'){openPanel('map');return}if(n.kind==='exit'){endTrial();return}if(n.kind==='stylist'){openCreator(true);return}if(P.trial)return;openPanel(n.kind,n.camp)}
 const ACT={stat:d=>{const n=Math.min(+d.n,P.pts);P.st[d.s]+=n;P.pts-=n},title:d=>{P.title=P.titles[+d.i]||''},
@@ -877,7 +877,7 @@ const ICO={quests:['00111100','01000010','01011010','01011010','01011010','01000
 const icoSvg=k=>{const a=ICO[k],c=a[8];let r='';for(let y=0;y<8;y++)for(let x=0;x<8;x++)if(a[y][x]==='1')r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;return`<svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="${c}" aria-hidden="true">${r}</svg>`};
 const MENU=[['quests','Quests','Q'],['bag','Bag','I'],['powers','Powers','P'],['stats','Stats','C'],['map','Map','M'],['codex','Codex','V'],['help','Setup','H'],['auto','Auto','T']];
 function buildMenu(){$('menu').innerHTML=MENU.map(([k,n,key])=>`<button class="mb" id="mb_${k}" aria-label="${n}">${icoSvg(k)}<span class="lb">${isTouch?n:key+' '+n}</span>${k==='stats'?'<span class="badge" id="ptsBadge"></span>':''}</button>`).join('');
- MENU.forEach(([k])=>$('mb_'+k).onclick=()=>{if(state!=='play'||!P||P.dead||dlgOn)return;if(k==='auto'){P.opt.auto=!P.opt.auto;syncAuto();toast(P.opt.auto?'Auto-attack ON: only hits your quest monsters':'Auto-attack OFF');return}panel===k?closePanel():openPanel(k)})}
+ MENU.forEach(([k])=>$('mb_'+k).onclick=()=>{if(state!=='play'||!P||P.dead||dlgOn)return;if(k==='auto'){P.opt.auto=!P.opt.auto;syncAuto();toast(P.opt.auto?'Auto ON: fights only your quest monsters. Other monsters leave you alone unless you hit them.':'Auto-attack OFF');return}panel===k?closePanel():openPanel(k)})}
 $('tracker').onclick=()=>{if(state==='play'&&P&&!P.dead&&!dlgOn)openPanel('quests')};$('mmw').onclick=()=>{if(state==='play'&&P&&!P.dead&&!dlgOn)openPanel('map')};
 function syncAuto(){if(!P)return;const b=$('mb_auto');if(b)b.classList.toggle('on',!!P.opt.auto)}
 function startGame(fresh){state='play';paused=false;$('title').classList.add('hidden');$('hud').classList.remove('hidden');if(isTouch){$('touch').classList.remove('hidden');$('bar').classList.add('hidden')}
@@ -891,7 +891,7 @@ addEventListener('keydown',e=>{if(document.activeElement&&document.activeElement
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
  if(!$('story').classList.contains('hidden')&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){$('story').click();return}
  if(dlgOn){if(e.code==='KeyE'||e.code==='Space'||e.code==='Enter'||e.code==='KeyJ')dlgAdvance();return}
- if(state==='play'&&!P.dead){if(e.code==='Escape'){if(panel)closePanel();return}if(e.code==='KeyN'){musOn=!musOn;toast('Music '+(musOn?'on':'off'));return}if(e.code==='KeyT'&&!panel){P.opt.auto=!P.opt.auto;syncAuto();toast(P.opt.auto?'Auto-attack ON: only hits your quest monsters':'Auto-attack OFF');return}const m={KeyQ:'quests',KeyI:'bag',KeyB:'bag',KeyP:'powers',KeyC:'stats',KeyM:'map',KeyH:'help',KeyV:'codex'}[e.code];if(m&&$('creator').classList.contains('hidden')){panel===m?closePanel():openPanel(m);return}}
+ if(state==='play'&&!P.dead){if(e.code==='Escape'){if(panel)closePanel();return}if(e.code==='KeyN'){musOn=!musOn;toast('Music '+(musOn?'on':'off'));return}if(e.code==='KeyT'&&!panel){P.opt.auto=!P.opt.auto;syncAuto();toast(P.opt.auto?'Auto ON: fights only your quest monsters. Other monsters leave you alone unless you hit them.':'Auto-attack OFF');return}const m={KeyQ:'quests',KeyI:'bag',KeyB:'bag',KeyP:'powers',KeyC:'stats',KeyM:'map',KeyH:'help',KeyV:'codex'}[e.code];if(m&&$('creator').classList.contains('hidden')){panel===m?closePanel():openPanel(m);return}}
  if(paused)return;if(!K.has(e.code))KP.add(e.code);K.add(e.code)});
 addEventListener('keyup',e=>K.delete(e.code));addEventListener('blur',()=>{K.clear();mouse.down=false});
 const toWorld=(x,y)=>{const dpr=cv.width/innerWidth;mouse.wx=cam.x-VW/2+x*dpr/S;mouse.wy=cam.y-VH/2+y*dpr/S};
